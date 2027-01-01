@@ -169,6 +169,20 @@
             "step": 1
         }
     },
+    "pick_cooldown_mode": {
+        "type": "string",
+        "description": "挑选老婆冷却方式",
+        "hint": "rolling_24h：滚动 24 小时冷却（默认）；daily：按自然日 0 点重置。",
+        "options": [
+            "rolling_24h",
+            "daily"
+        ],
+        "labels": [
+            "滚动 24 小时",
+            "按自然日重置"
+        ],
+        "default": "rolling_24h"
+    },
     "group_affinity": {
         "type": "object",
         "description": "群友好感度（实验性功能）",

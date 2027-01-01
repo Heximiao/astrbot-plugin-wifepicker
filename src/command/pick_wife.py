@@ -30,6 +30,8 @@ from .qq_official.pick_wife_official import (
 
 PICK_RESPONSE_SECONDS = 30
 PICK_COOLDOWN_SECONDS = 24 * 60 * 60
+PICK_COOLDOWN_MODE_ROLLING = "rolling_24h"
+PICK_COOLDOWN_MODE_DAILY = "daily"
 MAX_CANDIDATES = 6
 DEFAULT_CANDIDATE_COUNT = 3
 DEFAULT_RETRY_LIMIT = 2
@@ -69,10 +71,23 @@ def _get_pick_cooldowns(plugin_instance) -> dict[str, dict[str, float]]:
     return cooldowns
 
 
+def _get_pick_cooldown_mode(plugin_instance) -> str:
+    """Return the configured pick cooldown mode (rolling_24h or daily)."""
+    raw = str(
+        plugin_instance.config.get("pick_cooldown_mode", PICK_COOLDOWN_MODE_ROLLING)
+    ).strip().lower()
+    if raw == PICK_COOLDOWN_MODE_DAILY:
+        return PICK_COOLDOWN_MODE_DAILY
+    return PICK_COOLDOWN_MODE_ROLLING
+
+
 def _get_pick_cooldown_remaining(
     plugin_instance, group_id: str, user_id: str
 ) -> float:
     """Return the remaining rolling 24-hour cooldown in seconds."""
+    if _get_pick_cooldown_mode(plugin_instance) == PICK_COOLDOWN_MODE_DAILY:
+        return 0
+
     group_cooldowns = _get_pick_cooldowns(plugin_instance).get(group_id)
     if not isinstance(group_cooldowns, dict):
         return 0
